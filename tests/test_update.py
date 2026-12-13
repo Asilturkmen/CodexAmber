@@ -71,6 +71,70 @@ class UpdateTest(unittest.TestCase):
         update.prepare_lock(self.root, "1.10.0")
         self.assertEqual(lock.read_text(), local.replace("0.0.0", "1.10.0") + external)
 
+    def test_first_install_checks_before_activation(self):
+        root = self.root / "clean"
+        root.mkdir()
+        with (patch.object(update, "ROOT", root),
+              patch.object(update, "latest", return_value=("1.10.0", {})),
+              patch.object(update, "helpers") as helpers,
+              patch.object(update, "build", return_value=self.next / "codex.exe"),
+              patch.object(update, "smoke") as smoke,
+              patch.object(update.shutil, "disk_usage") as space):
+            space.return_value.free = 40 * 1024**3
+            smoke.side_effect = RuntimeError("test failed")
+            with self.assertRaisesRegex(RuntimeError, "test failed"):
+                update.update("install")
+            self.assertFalse((root / "bin").exists())
+            self.assertFalse((root / "pending-1.10.0").exists())
+            smoke.side_effect = None
+            update.update("install")
+            self.assertEqual((root / "bin/codex.exe").read_text(), "new")
+            self.assertFalse((root / "previous").exists())
+            self.assertTrue(helpers.call_args.kwargs["fetch"])
+
+    def test_reinstall_does_not_rebuild(self):
+        with (patch.object(update, "ROOT", self.root),
+              patch.object(update, "latest", return_value=("1.10.0", {})),
+              patch.object(update, "current", return_value="1.10.0"),
+              patch.object(update, "helpers") as helpers,
+              patch.object(update, "build") as build,
+              patch.object(update, "smoke") as smoke):
+            update.update("install")
+            helpers.assert_called_once_with(self.live, "1.10.0", {}, fetch=False)
+            smoke.assert_called_once_with(self.live, "1.10.0")
+            build.assert_not_called()
+
+    def test_insufficient_disk_space(self):
+        with (patch.object(update, "ROOT", self.root),
+              patch.object(update, "current", return_value="1.1.0"),
+              patch.object(update, "latest", return_value=("1.2.0", {})),
+              patch.object(update.shutil, "disk_usage") as space,
+              patch.object(update, "build") as build):
+            space.return_value.free = 1
+            with self.assertRaisesRegex(RuntimeError, "30 GiB"):
+                update.update("install")
+            build.assert_not_called()
+            self.assertEqual(self.old.read_text(), "old")
+
+    def test_official_helpers_require_known_hash(self):
+        package = self.root / ".codex/packages/standalone/releases/1.10.0-x86_64-pc-windows-msvc/bin"
+        package.mkdir(parents=True)
+        file = package / "codex-code-mode-host.exe"
+        file.write_bytes(b"official helper")
+        asset = "codex-code-mode-host-x86_64-pc-windows-msvc.exe"
+        with (patch.object(update.Path, "home", return_value=self.root),
+              patch.object(update, "HELPERS", ("codex-code-mode-host",)),
+              patch.object(update, "download") as download,
+              patch.object(update.subprocess, "run") as signature):
+            update.helpers(self.live, "1.10.0", {asset: update.digest(file)}, fetch=True)
+            download.assert_not_called()
+            signature.assert_called_once()
+            self.assertEqual((self.live / file.name).read_bytes(), file.read_bytes())
+            download.side_effect = lambda url, dest: dest.write_bytes(b"wrong")
+            with self.assertRaises(ValueError):
+                update.helpers(self.next, "1.10.0", {asset: "invalid"}, fetch=True)
+            download.assert_called_once()
+
     def test_update_modes(self):
         with (patch.object(update, "ROOT", self.root),
               patch.object(update, "current", return_value="1.9.0"),

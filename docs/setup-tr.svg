@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="222" viewBox="0 0 1160 222" role="img" aria-labelledby="title desc">
+  <title id="title">Codex ile CodexAmber kurulumu</title>
+  <desc id="desc">Kurulum metnini Codex’e gönder, izinleri onayla, terminali yeniden aç.</desc>
+  <rect width="1160" height="222" rx="20" fill="#14181e"/>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <g fill="#302518" stroke="#654726">
+      <rect x="36" y="32" width="62" height="58" rx="14"/>
+      <rect x="417" y="32" width="62" height="58" rx="14"/>
+      <rect x="798" y="32" width="62" height="58" rx="14"/>
+    </g>
+    <g stroke-width="2.6" stroke="#ffb347" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="55" y="49" width="19" height="24" rx="3"/>
+      <path d="M62 45h13q5 0 5 5v16M60 57h9m-9 6h6"/>
+      <path d="M448 43l15 6v10c0 10-6 15-15 20-9-5-15-10-15-20V49zM441 60l5 5 9-10"/>
+      <rect x="812" y="48" width="34" height="26" rx="4"/>
+      <path d="M819 56l5 5-5 5m10 0h8"/>
+    </g>
+    <g stroke="#505860" fill="none" stroke-width="2"><path d="M120 61H375m-8-7 8 7-8 7M501 61H756m-8-7 8 7-8 7"/></g>
+    <g font-weight="600" font-size="25" fill="#f4f5f6">
+      <text x="36" y="132">1. Codex’e yapıştır</text>
+      <text x="417" y="132">2. Kurulumu onayla</text>
+      <text x="798" y="132">3. Terminali yeniden aç</text>
+    </g>
+    <g font-size="20" fill="#b6bec8">
+      <text x="36" y="173">Yukarıdaki metni gönder.</text>
+      <text x="417" y="173">Derleme ve testi bekle.</text>
+      <text x="798" y="173"><tspan font-family="Consolas,monospace" font-weight="bold" fill="#ffb347">codex</tspan> yaz ve bir mesaj gönder.</text>
+    </g>
+  </g>
+</svg>

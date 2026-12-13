@@ -1,0 +1,49 @@
+# Maintenance and verification
+
+The [one-prompt installation guide](../INSTALL.md) is the entry point for users and local coding agents. These checks are for an existing Windows x64 setup. Run commands from the repository root.
+
+## Check a build
+
+```powershell
+$base = Join-Path $env:LOCALAPPDATA 'CodexAmber'
+$python = Join-Path $base 'build\tools\Scripts\python.exe'
+& $python -m unittest discover -s tests -v
+& $python -I scripts/update.py --check
+.\scripts\verify.ps1 -RequireDefault -RequireUpdates
+```
+
+Omit the require flags for a side-by-side installation. When the installed version matches the latest stable release, `& $python -I scripts/update.py --verify` also downloads the source, applies the patch, resolves the pinned Rust toolchain and checks workspace metadata. It skips compilation and activation.
+
+The [terminal probe](../tests/probe.py) launches a temporary profile with an HTTP server bound to loopback. To compare two builds, pass `--baseline` when running the official executable.
+
+```powershell
+& $python -I tests/probe.py "$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin\codex.exe" --baseline
+& $python -I tests/probe.py "$base\bin\codex.exe" --wrap
+```
+
+The first path assumes the official standalone installation. Adjust it to match your install. The diagrams in the README use the measured prompt and reply styles from a local session on Codex CLI 0.177.4. A theme may use other default foreground or background colors. Keep machine-specific paths, profiles and logs out of commits.
+
+## How a release is selected
+
+1. Query the latest public OpenAI Codex release. Reject draft, prerelease and nonnumeric versions. Avoid downgrades.
+2. Check the four official Windows helpers against the release asset digests and the expected Authenticode publisher. A matching local copy from the official standalone release can be reused.
+3. Resolve the tag to a source commit. Check its workspace version, patch only the typed message renderer and fill in missing local package versions in the lockfile. Read the V8 metadata at the exact revision specified by that lockfile.
+4. Use a temporary directory close to the Windows profile root to keep Cargo checkout paths short. Build with `--locked` and a private toolchain. Dependencies and build scripts execute as the user. Neither a source commit ID nor local compilation gives the resulting CLI an OpenAI signature.
+5. Run the terminal probe. If Amber is busy, keep the tested candidate in `pending-<version>`. Check it again before activation. On a successful upgrade move the old directory to `previous`. A failed rename restores the previous install. An interrupted swap with no live directory is recovered on the next check.
+
+Only the local executable and helpers move during activation. The `commands`, `build` and `updater` directories are separate.
+
+## Task controls
+
+```powershell
+Get-ScheduledTaskInfo -TaskName CodexAmber-Update
+Disable-ScheduledTask -TaskName CodexAmber-Update
+Enable-ScheduledTask -TaskName CodexAmber-Update
+Start-ScheduledTask -TaskName CodexAmber-Update
+```
+
+Use one command at a time. The task is limited to the interactive user. Windows may defer it on battery power. To remove the schedule entirely, use `Unregister-ScheduledTask -TaskName CodexAmber-Update`. The task uses a snapshot of the updater. Review any script changes before running `.\scripts\enable-updates.ps1` to refresh that snapshot.
+
+## When a new version fails
+
+Read `update.log` and `build.log` under the installation directory. Check the release tag and the first compiler or verification error. If the user message renderer changed, compare the upstream implementation with [patch.py](../scripts/patch.py) before adapting the anchors. Keep the integrity and rendering checks in place. Use the official CLI while Amber is behind on a required fix.

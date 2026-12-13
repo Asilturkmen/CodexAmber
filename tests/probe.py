@@ -6,11 +6,13 @@ if not __debug__:
     raise RuntimeError("Smoke tests require Python assertions")
 probe = Path(__file__).parent / "probe"
 probe.mkdir(exist_ok=True)
-home = Path(tempfile.mkdtemp(prefix="profile-",dir=probe))
+profile = tempfile.TemporaryDirectory(prefix="profile-",dir=probe,ignore_cleanup_errors=True)
+home = Path(profile.name)
 project = home / "empty"
 project.mkdir()
-prompt = "ZebraAmber1963" + (" "+("italya "*17).strip()+" LongTail268" if "--wrap" in sys.argv else "")
-answer = "SnowReply628"
+prompt = "Summarize this change." + (" Please explain what changed in the terminal, including the colors and wrapping." if "--wrap" in sys.argv else "")
+answer = "Highlighted prompts stand out."
+reply_token = "Highlighted"
 sent = []
 class Server(http.server.BaseHTTPRequestHandler):
     def log_message(self,*args): pass
@@ -80,7 +82,7 @@ def read():
 threading.Thread(target=read,daemon=True).start()
 for n in range(200):
     time.sleep(0.1)
-    if not proc.isalive() or answer in "".join(events):
+    if not proc.isalive() or reply_token in "".join(events):
         time.sleep(0.6)
         break
     if n==165 and not sent:
@@ -97,14 +99,14 @@ if "--log" in sys.argv:
     Path(__file__).with_name("probe-last.log").write_text(raw,encoding="utf8")
 print("Terminal",len(raw),"bytes. Unmodified user text reached loopback:",prompt in sent)
 plain=re.sub(r"\x1b\[[0-9;?<>:]*[ -/]*[@-~]|\x1b\].*?(?:\x07|\x1b\\)", "",raw)
-if answer not in raw:
+if reply_token not in raw:
     print(ascii(re.sub(r"\s+"," ",plain.replace("\u2500",""))[-650:]))
 # Track the attributes actually in effect when Windows painted each string.
 fg=bg=None
 bold=dim=False
 states={}
 sgr=re.compile(r'\x1b\[([0-9;]*)m')
-matcher=re.compile(r'\x1b\[[0-9;]*m|\u276f|\u203a|ZebraAmber1963|LongTail268|SnowReply628')
+matcher=re.compile(r'\x1b\[[0-9;]*m|\u276f|\u203a|Summarize|wrapping|Highlighted')
 for m in matcher.finditer(raw):
     hit=m[0]
     sgrmatch=sgr.fullmatch(hit)
@@ -132,8 +134,8 @@ for m in matcher.finditer(raw):
 print(ascii(states))
 expected=((255,179,71),(48,37,24),True,False)
 assert prompt in sent
-assert (None,None,False,False) in states[answer] and all(item[0]!=expected[0] for item in states[answer])
+assert (None,None,False,False) in states[reply_token] and all(item[0]!=expected[0] for item in states[reply_token])
 if "--baseline" not in sys.argv:
-    for token in ["\u276f","ZebraAmber1963"]+(["LongTail268"] if "--wrap" in sys.argv else []):
+    for token in ["\u276f","Summarize"]+(["wrapping"] if "--wrap" in sys.argv else []):
         assert expected in states[token], ("wrong styling",token,states[token])
     print("PASS: bold amber prefix, prompt body and normal default reply. Original prompt preserved.")

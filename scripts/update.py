@@ -69,7 +69,15 @@ def helpers(directory, value, assets, *, fetch):
         asset = name + "-x86_64-pc-windows-msvc.exe"
         output = directory / (name + ".exe")
         if fetch:
-            download(f"https://github.com/openai/codex/releases/download/rust-v{value}/{asset}", output)
+            # Reuse the official standalone package only on an exact upstream hash match.
+            release = Path.home() / ".codex/packages/standalone/releases" / f"{value}-x86_64-pc-windows-msvc"
+            for folder in ("bin", "codex-resources"):
+                local = release / folder / output.name
+                if local.is_file() and digest(local) == assets[asset]:
+                    shutil.copyfile(local, output)
+                    break
+            else:
+                download(f"https://github.com/openai/codex/releases/download/rust-v{value}/{asset}", output)
         if digest(output) != assets[asset]:
             raise ValueError(f"Digest mismatch for {asset}")
     subprocess.run([PS, "-NoProfile", "-NonInteractive", "-Command", """
@@ -97,6 +105,16 @@ def prepare_lock(src, value):
 
 
 def build(work, value, check):
+    # Cargo's libgit2 checkout can exceed MAX_PATH even with git core.longpaths.
+    # Keep deep dependencies and the compiler output close to the profile root.
+    with tempfile.TemporaryDirectory(prefix=".ca-", dir=Path.home()) as tmp:
+        source = Path(tmp)
+        result = compile_source(source, value, check)
+        if not check:
+            return shutil.copy2(result, work / "codex.exe")
+
+
+def compile_source(work, value, check):
     ref = api(f"/git/ref/tags/rust-v{value}")["object"]
     if ref["type"] == "tag":
         ref = api("/git/tags/" + ref["sha"])["object"]
@@ -110,7 +128,7 @@ def build(work, value, check):
         for member in tar:
             if member.isfile():
                 tar.extract(member, work, filter="data")
-    src = work / ("codex-" + sha) / "codex-rs"
+    src = (work / ("codex-" + sha)).rename(work / "src") / "codex-rs"
     prepare_lock(src, value)
     channel = tomllib.loads((src / "rust-toolchain.toml").read_text("utf8"))["toolchain"]["channel"]
     version(channel)
@@ -184,7 +202,8 @@ def update(mode):
         backup.rename(live)
         logging.warning("Restored interrupted installation")
         return
-    installed = current(live)
+    first_install = mode == "install" and not live.exists()
+    installed = None if first_install else current(live)
     value, assets = latest()
     logging.info("Installed %s, upstream %s", installed, value)
     if mode == "check":
@@ -198,7 +217,12 @@ def update(mode):
             build(Path(tmp), value, True)
         logging.info("Verified source, toolchain, installed helpers and terminal")
         return
-    if version(value) <= version(installed):
+    if not first_install and version(value) <= version(installed):
+        if mode == "install":
+            if installed == value:
+                helpers(live, value, assets, fetch=False)
+            smoke(live, installed)
+            logging.info("Existing Amber installation passed its terminal test")
         logging.info("No newer stable release")
         return
     staged = ROOT / ("pending-" + value)
@@ -210,6 +234,7 @@ def update(mode):
             candidate = work / "bin"
             candidate.mkdir()
             helpers(candidate, value, assets, fetch=True)
+            logging.info("Compiling locally. Follow %s for progress", ROOT / "build.log")
             binary = build(work, value, False)
             shutil.copy2(binary, candidate / "codex.exe")
             smoke(candidate, value)
@@ -217,14 +242,18 @@ def update(mode):
     else:
         helpers(staged, value, assets, fetch=False)
         smoke(staged, value)
-    activate(ROOT, staged)
+    if first_install:
+        staged.rename(live)
+        logging.info("Installed CodexAmber %s", value)
+    else:
+        activate(ROOT, staged)
 
 
 def main():
     import msvcrt
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group(required=True)
-    for name in ("check", "verify", "update"):
+    for name in ("check", "verify", "update", "install"):
         modes.add_argument("--" + name, dest="mode", action="store_const", const=name)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
@@ -235,6 +264,8 @@ def main():
         try:
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         except OSError:
+            if args.mode == "install":
+                raise RuntimeError("Another installation or update is running")
             logging.info("Update already running")
             return
         try:
