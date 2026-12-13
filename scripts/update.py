@@ -23,13 +23,27 @@ PS = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershel
 HELPERS = ("codex-command-runner", "codex-windows-sandbox-setup",
            "codex-code-mode-host", "codex-exec-server")
 VERSION = r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
-# Independent of the upstream version. Installations without a marker are v1.
-PATCH_REVISION = 2
+# Independent of the upstream version. Revision 2 used a plain integer file.
+PATCH_REVISION = 3
 
 
-def revision(directory):
+def write_build(directory, value):
+    metadata = {"upstream": value, "revision": PATCH_REVISION}
+    (directory / "amber-build.json").write_text(json.dumps(metadata), "utf8")
+
+
+def revision(directory, expected=None):
+    meta = directory / "amber-build.json"
+    if meta.exists():
+        data = json.loads(meta.read_bytes())
+        if (not isinstance(data, dict) or type(data.get("revision")) is not int
+                or data["revision"] < 1 or not isinstance(data.get("upstream"), str)
+                or (expected is not None and data["upstream"] != expected)):
+            raise ValueError("Invalid Amber build metadata")
+        version(data["upstream"])
+        return data["revision"]
     marker = directory / "amber-revision"
-    return int(marker.read_text("ascii")) if marker.exists() else 1
+    return 2 if marker.is_file() and marker.read_text("ascii").strip() == "2" else 0
 
 
 def version(value):
@@ -161,8 +175,11 @@ def smoke(directory, value):
     if current(directory) != value:
         raise RuntimeError("Unexpected CLI version")
     checks = [("--wrap",)]
-    if revision(directory) >= 2:
+    rev = revision(directory, value)
+    if rev >= 2:
         checks.append(("--paste", "--multi", "--unicode"))
+    if rev >= 3:
+        checks.append(("--wrap", "--style", "custom"))
     for args in checks:
         result = subprocess.run([sys.executable, "-I", SCRIPTS.parent / "tests/probe.py",
                                  directory / "codex.exe", *args], timeout=65, check=True,
@@ -230,7 +247,7 @@ def update(mode):
         logging.info("Verified source, toolchain, installed helpers and terminal")
         return
     if not first_install and (version(value) < version(installed) or
-                              (value == installed and revision(live) >= PATCH_REVISION)):
+                              (value == installed and revision(live, installed) >= PATCH_REVISION)):
         if mode == "install":
             if installed == value:
                 helpers(live, value, assets, fetch=False)
@@ -250,11 +267,11 @@ def update(mode):
             logging.info("Compiling locally. Follow %s for progress", ROOT / "build.log")
             binary = build(work, value, False)
             shutil.copy2(binary, candidate / "codex.exe")
-            (candidate / "amber-revision").write_text(str(PATCH_REVISION), encoding="ascii")
+            write_build(candidate, value)
             smoke(candidate, value)
             candidate.rename(staged)
     else:
-        if revision(staged) != PATCH_REVISION:
+        if revision(staged, value) != PATCH_REVISION:
             raise RuntimeError("Unexpected staged Amber patch revision")
         helpers(staged, value, assets, fetch=False)
         smoke(staged, value)

@@ -10,12 +10,19 @@ if (!(Test-Path -LiteralPath $exe)) { throw 'CodexAmber has not been installed.'
 if ($LASTEXITCODE) { throw 'Cannot start the Amber CLI.' }
 & "$tools\python.exe" -I "$PSScriptRoot\..\tests\probe.py" $exe --wrap
 if ($LASTEXITCODE) { throw 'The offline terminal check failed.' }
+if (Test-Path -LiteralPath "$base\bin\amber-build.json") {
+    $build = Get-Content -Raw -Encoding UTF8 "$base\bin\amber-build.json" | ConvertFrom-Json
+    if ($build.revision -ge 3) {
+        & "$tools\python.exe" -I "$PSScriptRoot\..\tests\probe.py" $exe --wrap --style custom
+        if ($LASTEXITCODE) { throw 'The isolated custom appearance check failed.' }
+    }
+}
 if (!$NoPath) {
     $original = $env:Path
     try {
         $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
         $launcher = (Get-Command codex-amber -ErrorAction Stop).Source
-        if ($launcher -ne "$base\commands\codex-amber.cmd") { throw "Unexpected codex-amber command at $launcher" }
+        if ($launcher -ne "$base\commands\codex-amber.exe") { throw "Unexpected codex-amber command at $launcher" }
         Write-Host "Launcher $launcher"
         & $launcher --version
         if ($LASTEXITCODE) { throw 'Cannot launch codex-amber.' }

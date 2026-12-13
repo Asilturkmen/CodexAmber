@@ -19,7 +19,31 @@ class UpdateTest(unittest.TestCase):
             directory.mkdir()
             (directory / "codex.exe").write_text(data)
         self.old = self.live / "codex.exe"
-        (self.next / "amber-revision").write_text(str(update.PATCH_REVISION))
+        update.write_build(self.next, "1.10.0")
+        self.config = self.root / "settings.json"
+        self.config.write_bytes(b'{"custom":"preserve me"}')
+        self.before = update.digest(self.config)
+
+    def tearDown(self):
+        self.assertEqual(update.digest(self.config), self.before)
+
+    def test_upgrade_from_plain_marker_and_validate_metadata(self):
+        self.assertEqual(update.revision(self.live), 0)
+        (self.live / "amber-revision").write_text("2")
+        self.assertEqual(update.revision(self.live), 2)
+        with self.assertRaises(ValueError):
+            update.revision(self.next, "1.10.1")
+        (self.next / "amber-build.json").write_text('{"revision":true}')
+        with self.assertRaises(ValueError):
+            update.revision(self.next)
+
+    def test_appearance_does_not_downgrade_upstream(self):
+        with (patch.object(update, "ROOT", self.root),
+              patch.object(update, "latest", return_value=("1.9.0", {})),
+              patch.object(update, "current", return_value="1.10.0"),
+              patch.object(update, "build") as build):
+            update.update("update")
+            build.assert_not_called()
 
     def test_strict_version(self):
         self.assertGreater(update.version("1.10.0"), update.version("1.9.0"))
@@ -95,7 +119,7 @@ class UpdateTest(unittest.TestCase):
             self.assertTrue(helpers.call_args.kwargs["fetch"])
 
     def test_reinstall_does_not_rebuild(self):
-        (self.live / "amber-revision").write_text(str(update.PATCH_REVISION))
+        update.write_build(self.live, "1.10.0")
         with (patch.object(update, "ROOT", self.root),
               patch.object(update, "latest", return_value=("1.10.0", {})),
               patch.object(update, "current", return_value="1.10.0"),
@@ -125,7 +149,7 @@ class UpdateTest(unittest.TestCase):
             self.assertTrue(legacy.is_dir())
 
     def test_reject_stale_staged_revision(self):
-        (self.next / "amber-revision").unlink()
+        (self.next / "amber-build.json").unlink()
         with (patch.object(update, "ROOT", self.root),
               patch.object(update, "latest", return_value=("1.10.0", {})),
               patch.object(update, "current", return_value="1.10.0")):
@@ -144,6 +168,9 @@ class UpdateTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "--paste"):
                 update.smoke(self.next, "1.10.0")
             self.assertEqual(run.call_args.args[0][-3:], ["--paste", "--multi", "--unicode"])
+            run.side_effect = None
+            update.smoke(self.next, "1.10.0")
+            self.assertEqual(run.call_args.args[0][-3:], ["--wrap", "--style", "custom"])
 
     def test_insufficient_disk_space(self):
         with (patch.object(update, "ROOT", self.root),

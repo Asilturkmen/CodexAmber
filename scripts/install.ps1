@@ -21,7 +21,7 @@ if (!(Test-Path $python)) {
 }
 & $python -I -c "import sys,struct;sys.exit(0 if sys.version_info[:2]==(3,14) and struct.calcsize('P')==8 else 1)"
 if ($LASTEXITCODE) { throw 'Python 3.14 x64 required.' }
-& $python -I -c "import importlib.metadata as m,sys;d={p.name.lower().replace('_','-'):p.version for p in m.distributions()};sys.exit(any(d.get(n)!=v for n,v in (('pywinpty','3.1.2'),('cmake','3.31.10'),('ninja','1.13.2'),('protoc-wheel-0','30.2'))))"
+& $python -I -c "import importlib.metadata as m,sys;d={p.name.lower().replace('_','-'):p.version for p in m.distributions()};sys.exit(any(d.get(n)!=v for n,v in (('pywinpty','3.1.2'),('cmake','3.31.10'),('ninja','1.13.2'),('protoc-wheel-0','30.2'),('wcwidth','0.9.6'))))"
 if ($LASTEXITCODE) {
     & $python -I -m pip --isolated install --only-binary=:all: --require-hashes -r "$PSScriptRoot\requirements.txt"
     if ($LASTEXITCODE) { throw 'Could not install verified Windows Python wheels.' }
@@ -53,7 +53,11 @@ Write-Host '[3/4] Building or checking CodexAmber'
 & $python -I "$PSScriptRoot\update.py" --install
 if ($LASTEXITCODE -or !(Test-Path "$base\bin\codex.exe")) { throw "Check $base\update.log and $base\build.log" }
 Write-Host '[4/4] Preparing the launcher'
+& "$PSScriptRoot\install-settings.ps1" -NoPath:$NoPath
 if (!$NoPath) { & "$PSScriptRoot\launcher.ps1" -MakeDefault:$MakeDefault }
 if ($AutoUpdate) { & "$PSScriptRoot\enable-updates.ps1" }
 Write-Host "Ready. Start with $base\bin\codex.exe"
 if (!$NoPath) { Write-Host 'Restart your terminal and run codex-amber.' }
+if (!(Test-Path "$base\bin\amber-build.json")) {
+    Write-Warning 'Appearance is pending. Close all Amber sessions, then run CodexAmber-Update or rerun install.ps1.'
+}

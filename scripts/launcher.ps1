@@ -7,13 +7,8 @@ $commands = Join-Path $base 'commands'
 if (!$Remove -and !(Test-Path -LiteralPath "$bin\codex.exe")) { throw 'Install Amber before configuring the launcher.' }
 if ($base.Contains(';')) { throw 'The user directory cannot contain a semicolon.' }
 if (!$Remove -and !$Preview) {
-    New-Item -ItemType Directory -Force -Path $commands | Out-Null
-    $launcher = Join-Path $commands 'codex-amber.cmd'
-    $line = '@"%~dp0..\bin\codex.exe" %*'
-    if ((Test-Path $launcher) -and [IO.File]::ReadAllText($launcher).Trim() -ne $line) {
-        throw 'Existing custom launcher found. Leaving it unchanged.'
-    }
-    [IO.File]::WriteAllText($launcher, $line + [Environment]::NewLine, [Text.Encoding]::ASCII)
+    $launcher = Join-Path $commands 'codex-amber.exe'
+    if (!(Test-Path -LiteralPath $launcher)) { throw 'Run install.ps1 to install the Amber launcher.' }
 }
 
 # Preserve the registry type and unexpanded variables such as %USERPROFILE%.

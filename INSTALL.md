@@ -47,12 +47,21 @@ If the build fails, inspect the first relevant error. Retry after fixing the cau
 
 ## 4. Verify and report
 
+Preserve any existing `%LOCALAPPDATA%\CodexAmber\settings.json`. All render tests must run with disposable profiles. Never reset someone's appearance to make a test pass. A one-time reinstall from an updated checkout upgrades the old managed launcher and, with `-AutoUpdate`, the private updater. Leave a custom launcher untouched.
+
 For full setup run the following from the same checkout. Omit the corresponding require flag if the user opted out of a feature.
 
 ```powershell
 .\scripts\verify.ps1 -RequireDefault -RequireUpdates
 ```
 
-Confirm that the wrapped prompt is bold amber, the reply retains its normal color and the local provider receives the unmodified text. Check both resolved command paths, the version and the scheduled task. If another executable or alias wins, report the exact path and use `codex-amber`. Do not replace a system binary or change enterprise policy.
+Confirm that the isolated default prompt is bold amber, the reply retains its normal color and the local provider receives the unmodified text. The revision 3 installer also checks a custom style. Check both resolved command paths, the version and the scheduled task. If another executable or alias wins, report the exact path and use `codex-amber`. Do not replace a system binary or change enterprise policy.
+
+When `bin\amber-build.json` reports revision 3 or later, explain how to open `codex-amber settings`, select **Save** and start a new Amber session. For a `-NoPath` install, use this command.
+
+```powershell
+$base = "$env:LOCALAPPDATA\CodexAmber"
+& "$base\build\tools\Scripts\python.exe" -I "$base\settings\settings.py"
+```
 
 Give the user a short result in their language. Ask them to reopen their terminal application, run `codex` and send a message. A host pinned to another executable can use the absolute path printed by the installer. Include any outstanding blocker. Never claim success from a version number alone.

@@ -1,6 +1,6 @@
 # CodexAmber kişiselleştirme planı
 
-**Durum** · 13 Aralık 2026 · Uygulama bekliyor · Başlangıç noktası `main` / `1f7a4f2` · Windows x64
+**Durum** · 13 Aralık 2026 · Geliştirme dalı `feat/personalization` · Başlangıç `0fce956` · Windows x64
 
 ## Bu konuşmaya döndüğümüzde
 
@@ -73,10 +73,10 @@ CodexAmber                                      Görünüm
 
 ### A · Başlangıç ve testler
 
-- [ ] Çalışma dizininin CodexAmber olduğunu doğrula. `git status --short --branch` ve `git log -1 --oneline` ile değişiklikleri kontrol et. Başlangıçtan beri değişen dosyaları incele. Kullanıcı değişikliklerini koru. Geliştirme için önerilen dal `feat/personalization`.
-- [ ] Mevcut testleri çalıştır. Plan hazırlanırken 13 birim testi vardı. Yeni sayıdan çok hangi davranışların geçtiğini kaydet.
-- [ ] İlk yeni dosyalar olarak `tests/fixtures/appearance.json` ve `tests/test_appearance.py` oluştur. Yukarıdaki Amber örneği, Ocean, normal yazı ve terminal zemini, italik, iki hücreli simge, geçersiz renk, yanlış tür, kesik JSON, yeni şema ve kaçış karakteri örneklerini ekle. Python ve Rust tarafı aynı örneklerle sınansın.
-- [ ] Ayrı geçici ayar klasörüyle çalışan test düzenini kur. Mevcut kullanıcının renklerini veya Windows ayarlarını test için değiştirme.
+- [x] Çalışma dizininin CodexAmber olduğunu doğrula. `git status --short --branch` ve `git log -1 --oneline` ile değişiklikleri kontrol et. Başlangıçtan beri değişen dosyaları incele. Kullanıcı değişikliklerini koru. Geliştirme için önerilen dal `feat/personalization`.
+- [x] Mevcut testleri çalıştır. Plan hazırlanırken 13 birim testi vardı. Yeni sayıdan çok hangi davranışların geçtiğini kaydet.
+- [x] İlk yeni dosyalar olarak `tests/fixtures/appearance.json` ve `tests/test_appearance.py` oluştur. Yukarıdaki Amber örneği, Ocean, normal yazı ve terminal zemini, italik, iki hücreli simge, geçersiz renk, yanlış tür, kesik JSON, yeni şema ve kaçış karakteri örneklerini ekle. Python ve Rust tarafı aynı örneklerle sınansın.
+- [x] Ayrı geçici ayar klasörüyle çalışan test düzenini kur. Mevcut kullanıcının renklerini veya Windows ayarlarını test için değiştirme.
 
 ```powershell
 git status --short --branch
@@ -89,36 +89,36 @@ Son komut mevcut tam kurulumu kontrol eder. Yan yana kurulumda iki `-Require` se
 
 ### B · Ayar dosyası ve menü
 
-- [ ] Yeni `scripts/appearance.py` dosyasında paletleri, doğrulamayı, varsayılanları, dosya okuma ve atomik kaydı tut. Menüden ve terminal çiziminden bağımsız test et.
-- [ ] Yeni `scripts/settings.py` dosyasında mevcut özel Python ortamını kullan. Windows konsolunda tuş okuma, renkli önizleme, basit metin geri dönüşü ve çıkış temizliği ekle. Kullanıcı metnini yalnız doğrulandıktan sonra çiz.
-- [ ] Unicode için Python ve Rust’ın aynı simgeleri kabul ettiğini ortak örneklerle göster. Yeni Python paketi gerekirse sürüm ve Windows dosya özetini `scripts/requirements.txt` içinde sabitle. `install.ps1` içindeki paket kontrolünü aynı anda güncelle.
-- [ ] Menü çevrimdışı çalışmalı. Dosyayı yalnız Kaydet yazar. İptal, Esc, Ctrl+C, yazma hatası ve iki menünün çakışması test edilmeli.
+- [x] Yeni `scripts/appearance.py` dosyasında paletleri, doğrulamayı, varsayılanları, dosya okuma ve atomik kaydı tut. Menüden ve terminal çiziminden bağımsız test et.
+- [x] Yeni `scripts/settings.py` dosyasında mevcut özel Python ortamını kullan. Windows konsolunda tuş okuma, renkli önizleme, basit metin geri dönüşü ve çıkış temizliği ekle. Kullanıcı metnini yalnız doğrulandıktan sonra çiz.
+- [x] Unicode için Python ve Rust’ın aynı simgeleri kabul ettiğini ortak örneklerle göster. Yeni Python paketi gerekirse sürüm ve Windows dosya özetini `scripts/requirements.txt` içinde sabitle. `install.ps1` içindeki paket kontrolünü aynı anda güncelle.
+- [x] Menü çevrimdışı çalışmalı. Dosyayı yalnız Kaydet yazar. İptal, Esc, Ctrl+C, yazma hatası ve iki menünün çakışması test edilmeli.
 
 ### C · Mesaj görünümünü çalışma anında oku
 
-- [ ] [scripts/patch.py](../scripts/patch.py) şu an sabit renkleri ve kalınlığı Rust kaynağına gömüyor. Yeni `scripts/amber_style.rs` modülünü yama sırasında kaynak ağacına ekle. Mevcut TUI bağımlılıklarını kullan. Kaynak eşleşmeleri tekil değilse veya beklenen yapı değişmişse güvenli biçimde dur.
-- [ ] Rust tarafında ayarları ilk kullanımda bir kez oku ve süreç boyunca sakla. Her ekran çiziminde dosya okuma. Dosya yokken mevcut Amber görünümünü aynen üret. Menü ve doğrudan `bin\codex.exe` aynı dosyayı okumalı.
-- [ ] Yalnız `UserMessageKind::Typed` dalını biçimlendir. `tui/src/history_cell/messages.rs` içindeki `history_prompt_style`, marker, `LIVE_PREFIX_COLS`, devam satırı boşlukları ve `prefix_hyperlink_lines` birlikte ele alınmalı. Simgenin hücre genişliği + bir boşluk kadar yer ayır. Dar genişlikte taşmayı engelle. Ses ve asenkron yanıt dallarını koru.
-- [ ] Önceki satır stili kalın, soluk veya arka planlı olabilir. Kapalı seçeneklerde ilgili nitelikleri açıkça kaldır. `background: null` için miras alınan dolgu rengini sıfırla. Satır ve parçaların stilini tutarlı uygula. Bağlantı hedefleri, seçim, Markdown metni ve ham kopyalama korunmalı.
-- [ ] Yeni kaynak modülü, varsayılanlar ve simge genişlikleri için Rust testlerini geçici kaynak ağacında çalıştır. Yalnız değiştirilmiş kurulu kaynak kopyasına bağlı kalma.
+- [x] [scripts/patch.py](../scripts/patch.py) şu an sabit renkleri ve kalınlığı Rust kaynağına gömüyor. Yeni `scripts/amber_style.rs` modülünü yama sırasında kaynak ağacına ekle. Mevcut TUI bağımlılıklarını kullan. Kaynak eşleşmeleri tekil değilse veya beklenen yapı değişmişse güvenli biçimde dur.
+- [x] Rust tarafında ayarları ilk kullanımda bir kez oku ve süreç boyunca sakla. Her ekran çiziminde dosya okuma. Dosya yokken mevcut Amber görünümünü aynen üret. Menü ve doğrudan `bin\codex.exe` aynı dosyayı okumalı.
+- [x] Yalnız `UserMessageKind::Typed` dalını biçimlendir. `tui/src/history_cell/messages.rs` içindeki `history_prompt_style`, marker, `LIVE_PREFIX_COLS`, devam satırı boşlukları ve `prefix_hyperlink_lines` birlikte ele alınmalı. Simgenin hücre genişliği + bir boşluk kadar yer ayır. Dar genişlikte taşmayı engelle. Ses ve asenkron yanıt dallarını koru.
+- [x] Önceki satır stili kalın, soluk veya arka planlı olabilir. Kapalı seçeneklerde ilgili nitelikleri açıkça kaldır. `background: null` için miras alınan dolgu rengini sıfırla. Satır ve parçaların stilini tutarlı uygula. Bağlantı hedefleri, seçim, Markdown metni ve ham kopyalama korunmalı.
+- [x] Yeni kaynak modülü, varsayılanlar ve simge genişlikleri için Rust testlerini geçici kaynak ağacında çalıştır. Yalnız değiştirilmiş kurulu kaynak kopyasına bağlı kalma.
 
 ### D · Komut, kurulum ve güncelleme
 
-- [ ] [scripts/launcher.ps1](../scripts/launcher.ps1) bugün tüm argümanları Amber’a geçiriyor. Yalnız `codex-amber settings` çağrısını yerel menüye yönlendir. `codex` komutunun kendisi ile `codex-amber --version`, `resume`, `exec` ve normal promptların davranışını koru. Tırnak, boşluk ve özel karakter içeren argümanları test et. Kullanıcı metnini birleştirip yeniden komut olarak çalıştırma.
-- [ ] Kurulumu depo klasöründen bağımsız yap. [scripts/install.ps1](../scripts/install.ps1) menü dosyalarını `%LOCALAPPDATA%\CodexAmber\settings\` altına kursun. `-NoPath` için bu dizinden doğrudan çalıştırma yolunu yaz. Özel Python ortamında `-I` kullanılırsa kardeş modüllerin güvenilir kendi konumundan yüklenmesini doğrula.
-- [ ] Eski yönetilen `codex-amber.cmd` dosyası yalnız bilinen içerikle eşleşirse yeni başlatıcıya yükselt. Kişinin kendi düzenlediği başlatıcıyı ezme. Taze kurulum, tekrar kurulum ve eski başlatıcıdan geçişi test et.
-- [ ] [scripts/update.py](../scripts/update.py) bugün yalnız upstream sürümünü karşılaştırıyor. Amber yaması için ayrı bir revizyon tanımla. Başarıyla sınanan adayın `bin\amber-build.json` dosyasında upstream sürümü ile revizyonu birlikte tut. Eski dosyasız kurulumu revizyon 0 say. Daha yeni upstream sürümünden eskiye dönme.
-- [ ] Aynı upstream ve eski yama revizyonunda bir kez derle. Aynı sürüm ve revizyonda yeniden derleme yapma. Renk değişikliği revizyonu değiştirmez. Bekleyen adayın adına da revizyonu ekle. Eski bekleyen paketi yanlışlıkla etkinleştirme. Geri dönüşte yürütülebilir dosya ile revizyon kaydı birlikte dönmeli.
-- [ ] Amber açıksa geçişi ertele. Yeni ayarlar desteklenmeden menünün yanlış başarı bildirmesini önle. Eski sürümde kalan kullanıcıya hangi oturumları kapatacağını ve kontrolü nasıl çalıştıracağını göster.
-- [ ] [scripts/enable-updates.ps1](../scripts/enable-updates.ps1) gerekli yama kaynakları ile test dosyalarını görev kopyasına dahil etsin. Zamanlanmış görev repo klasörüne ihtiyaç duymamalı. Eski görevler repo güncellemelerini kendiliğinden çekmediği için mevcut kullanıcılara yeni kurulum betiğini bir kez çalıştırma adımı ver.
-- [ ] [scripts/restore.ps1](../scripts/restore.ps1) kullanıcı ayarlarını korumalı. Resmî CLI dosyalarına, hesap bilgilerine ve mevcut görev izinlerine dokunma. Kurulumda kullanıcı `-AutoUpdate` seçmediyse yeni görev açma.
+- [x] [scripts/launcher.ps1](../scripts/launcher.ps1) bugün tüm argümanları Amber’a geçiriyor. Yalnız `codex-amber settings` çağrısını yerel menüye yönlendir. `codex` komutunun kendisi ile `codex-amber --version`, `resume`, `exec` ve normal promptların davranışını koru. Tırnak, boşluk ve özel karakter içeren argümanları test et. Kullanıcı metnini birleştirip yeniden komut olarak çalıştırma.
+- [x] Kurulumu depo klasöründen bağımsız yap. [scripts/install.ps1](../scripts/install.ps1) menü dosyalarını `%LOCALAPPDATA%\CodexAmber\settings\` altına kursun. `-NoPath` için bu dizinden doğrudan çalıştırma yolunu yaz. Özel Python ortamında `-I` kullanılırsa kardeş modüllerin güvenilir kendi konumundan yüklenmesini doğrula.
+- [x] Eski yönetilen `codex-amber.cmd` dosyası yalnız bilinen içerikle eşleşirse yeni başlatıcıya yükselt. Kişinin kendi düzenlediği başlatıcıyı ezme. Taze kurulum, tekrar kurulum ve eski başlatıcıdan geçişi test et.
+- [x] [scripts/update.py](../scripts/update.py) bugün yalnız upstream sürümünü karşılaştırıyor. Amber yaması için ayrı bir revizyon tanımla. Başarıyla sınanan adayın `bin\amber-build.json` dosyasında upstream sürümü ile revizyonu birlikte tut. Eski dosyasız kurulumu revizyon 0 say. Daha yeni upstream sürümünden eskiye dönme.
+- [x] Aynı upstream ve eski yama revizyonunda bir kez derle. Aynı sürüm ve revizyonda yeniden derleme yapma. Renk değişikliği revizyonu değiştirmez. Bekleyen adayın adına da revizyonu ekle. Eski bekleyen paketi yanlışlıkla etkinleştirme. Geri dönüşte yürütülebilir dosya ile revizyon kaydı birlikte dönmeli.
+- [x] Amber açıksa geçişi ertele. Yeni ayarlar desteklenmeden menünün yanlış başarı bildirmesini önle. Eski sürümde kalan kullanıcıya hangi oturumları kapatacağını ve kontrolü nasıl çalıştıracağını göster.
+- [x] [scripts/enable-updates.ps1](../scripts/enable-updates.ps1) gerekli yama kaynakları ile test dosyalarını görev kopyasına dahil etsin. Zamanlanmış görev repo klasörüne ihtiyaç duymamalı. Eski görevler repo güncellemelerini kendiliğinden çekmediği için mevcut kullanıcılara yeni kurulum betiğini bir kez çalıştırma adımı ver.
+- [x] [scripts/restore.ps1](../scripts/restore.ps1) kullanıcı ayarlarını korumalı. Resmî CLI dosyalarına, hesap bilgilerine ve mevcut görev izinlerine dokunma. Kurulumda kullanıcı `-AutoUpdate` seçmediyse yeni görev açma.
 
 ### E · Gerçek terminal ve geçiş testleri
 
-- [ ] [tests/probe.py](../tests/probe.py) şu anda yalnız sabit Amber değerini bekliyor. Adaya özel geçici ayar konumu tanımla. Öneri, yalnız çocuk test sürecinde `LOCALAPPDATA` değerini izole ederek normal dosya yolunu kullanmak. `CODEX_HOME` da ayrı kalsın. Gerçek ayarlar okunmamalı veya değişmemeli.
+- [x] [tests/probe.py](../tests/probe.py) şu anda yalnız sabit Amber değerini bekliyor. Adaya özel geçici ayar konumu tanımla. Öneri, yalnız çocuk test sürecinde `LOCALAPPDATA` değerini izole ederek normal dosya yolunu kullanmak. `CODEX_HOME` da ayrı kalsın. Gerçek ayarlar okunmamalı veya değişmemeli.
 - [ ] SGR ayrıştırıcısında italik açma ve kapatma, kalınlığı kaldırma, varsayılan arka plan ve özel simgeyi denetle. Her test önce geçici profil hazırlar ve sonra kaldırır. Aynı derlenmiş dosyayı farklı ayarlarla başlat. Dosya özeti ve derleme zamanı değişmeden görünümün değiştiğini göster.
 - [ ] Güncelleme öncesi zorunlu hızlı kontrollerde varsayılan Amber ile ondan ayırt edilebilir bir özel temayı dene. Her ikisinde de yerel sunucu mesajı birebir almalı, yanıt stili korunmalı. Ayrıntılı senaryoları geliştirme testlerinde çalıştır.
-- [ ] [tests/test_update.py](../tests/test_update.py) içine revizyon, eski paket, bekleyen aday, yeniden kurulum ve geri dönüş senaryoları ekle. Ayar dosyasının SHA-256 değerini her işlemden önce ve sonra karşılaştır.
+- [x] [tests/test_update.py](../tests/test_update.py) içine revizyon, eski paket, bekleyen aday, yeniden kurulum ve geri dönüş senaryoları ekle. Ayar dosyasının SHA-256 değerini her işlemden önce ve sonra karşılaştır.
 - [ ] Temiz kurulumu ayrı dizinde sına. Geçici derleme yolunu kısa tut. Windows Cargo bağımlılığı uzun dizinlerde daha önce hata verdi. Kullanıcının çalışan kurulumunu doğrulama bitmeden değiştirme.
 
 | Senaryo | Geçme ölçütü |
@@ -139,10 +139,10 @@ Son komut mevcut tam kurulumu kontrol eder. Yan yana kurulumda iki `-Require` se
 
 ### F · Belgeler ve tamamlanma
 
-- [ ] [README.md](../README.md), [Türkçe rehber](README.tr.md), [INSTALL.md](../INSTALL.md) ve [bakım rehberi](maintenance.md) güncellensin. En üstteki tek prompt korunsun. Ajan doğrulaması mevcut kişisel seçimleri sıfırlamasın.
-- [ ] Menüye nasıl girildiğini, kaydetme ile iptal farkını, yeni oturum gereksinimini, eski kurulumdan geçişi ve sıfırlamayı örnekle. Amber ile Ocean’ı aynı mesajda gösteren, gerçek terminal testiyle eşleşen bir görsel ekle.
-- [ ] Güncelleme görevinin kopyasını ayrı test kurulumunda doğrula. PATH, hesap, kurulu resmî Codex ve kişisel ayarların beklenmedik biçimde değişmediğini kontrol et.
-- [ ] Son raporda geçen testleri, hangi ortamlarda denendiğini, sınırlamaları ve bekleyen yayın kararını yaz. Sürüm adı önerisi `v1.0`. Bu, OpenAI CLI sürümünden bağımsız bir proje etiketi. Yayın kararı ayrıca verilecek.
+- [x] [README.md](../README.md), [Türkçe rehber](README.tr.md), [INSTALL.md](../INSTALL.md) ve [bakım rehberi](maintenance.md) güncellensin. En üstteki tek prompt korunsun. Ajan doğrulaması mevcut kişisel seçimleri sıfırlamasın.
+- [x] Menüye nasıl girildiğini, kaydetme ile iptal farkını, yeni oturum gereksinimini, eski kurulumdan geçişi ve sıfırlamayı örnekle. Amber ile Ocean’ı aynı mesajda gösteren, gerçek terminal testiyle eşleşen bir görsel ekle.
+- [x] Güncelleme görevinin kopyasını ayrı test kurulumunda doğrula. PATH, hesap, kurulu resmî Codex ve kişisel ayarların beklenmedik biçimde değişmediğini kontrol et.
+- [x] Son raporda geçen testleri, hangi ortamlarda denendiğini, sınırlamaları ve bekleyen yayın kararını yaz. Sürüm adı önerisi `v1.0`. Bu, OpenAI CLI sürümünden bağımsız bir proje etiketi. Yayın kararı ayrıca verilecek.
 
 ## 4. Süre ve çalışma düzeni
 
@@ -158,7 +158,11 @@ Son komut mevcut tam kurulumu kontrol eder. Yan yana kurulumda iki `-Require` se
 
 ## 5. Devir kaydı
 
-- **Tamamlanan** · Plan hazır. Kişiselleştirme kodu henüz yazılmadı.
-- **İlk adım** · A aşamasında mevcut testleri çalıştır, ardından varsayılan Amber ve Ocean için ortak ayar örneklerini ve ilk testleri ekle.
-- **İlk gösterilebilir sonuç** · Mevcut kuruluma dokunmadan geçici dosyayı okuyan, Ocean önizlemesi gösterebilen, kaydedebilen ve iptal edebilen menü.
-- **Bitiş ölçütü** · Kullanıcı hazır temadan özel renge geçer, yeni oturumda seçimini görür, tek ayar değişikliği için derleme yapılmaz ve güncellemeden sonra seçimi korunur.
+- **Sohbet kısayolu** · `/ambertheme` yerel komut listesinde beş hazır temayı açar. Enter seçilen paletin tüm değerlerini kaydeder ve çalışan süreçteki stili yeniler. Esc kaydetmez. Haricî menüdeki düzenlemeler yeni oturumda uygulanır. Bu ekleme, ilk plandaki yalnız başlangıçta okuma kararını sohbetten seçim için günceller.
+- **Kısayol testleri** · Gerçek komut ayrıştırıcısı, tema değiştirme, dosya çakışması ve geçersiz dosya testleri geçti. Ayrı bir test arayüzünde Ocean seçilince menü tekrar açıldığında seçim korundu. Tam CLI derlenince `tests/probe.py <exe> --ambertheme --wrap` ile sohbet içinde doğrula.
+
+- **Tamamlanan** · Yerel feat/personalization dalında menü, ayar dosyası, Rust görünüm yaması, yerel başlatıcı, kurulum, güncelleyici ve rehberler hazır. Önizleme için proje kökünde `.\preview.cmd` çalıştır. Bu komut `build/preview-settings.json` kullanır.
+- **Sonraki adım** · Tam derlemenin güvenlik engelini güvenli biçimde çözmeden yayımlama. Ardından gerçek CLI üzerinde docs/maintenance.md içindeki örnekleri ve kurulum geçişini tamamla.
+- **Doğrulama** · 28 Python testi, 2 bağımsız Rust testi ve ortak örnekler geçti. Aynı Rust test programı beş paleti, özel renkleri, biçimleri, simgeleri ve geri dönüşleri okudu. Windows konsolunda menü kaydetme, iptal, Ctrl+C, özel argüman aktarımı ve eski başlatıcının korunması geçti. CMD ve PowerShell önizlemesi, güncelleyici kopyasının temiz kaynağa uygulanması ve önceki CLI ile izole Amber testi geçti.
+- **Bekleyen** · Defender, getrandom 0.4.2 için oluşturulan geçici build-script-build.exe dosyasını Trojan:Win32/Cloxer olarak engelledi. Olay kaydında dosya çalışmamış ve tehdit etkin değildi. Paket özeti kilitle eşleşti, yanlış alarm doğrulanmadı. Tam CLI, özel SGR stilleri, Orca, canlı kurulum ve güncelleme geçişi uçtan uca doğrulanmadı. Güvenlik ayarları değiştirilmedi.
+- **Yayın** · Kişiselleştirme `feat/personalization` dalında. Aktif kurulum değiştirilmedi. Sürüm etiketi ve `main` dalına geçiş tam doğrulamayı bekliyor.

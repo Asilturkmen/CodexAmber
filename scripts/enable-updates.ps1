@@ -12,11 +12,7 @@ if ($existing -and ($existing.State -eq 'Running' -or $existing.Actions.Execute 
 foreach ($item in $python,"$base\bin\codex.exe","$base\build\cargo\bin\rustup.exe") {
     if (!(Test-Path -LiteralPath $item -PathType Leaf)) { throw "Missing $item" }
 }
-New-Item -ItemType Directory -Force -Path "$dest\scripts","$dest\tests" | Out-Null
-foreach ($file in 'patch.py','paste.py','v8-crate.py','update.py','build.ps1') {
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination "$dest\scripts" -Force
-}
-Copy-Item -LiteralPath "$PSScriptRoot\..\tests\probe.py" -Destination "$dest\tests" -Force
+& "$PSScriptRoot\copy-updater.ps1" -Destination $dest
 $action = New-ScheduledTaskAction -Execute $python -Argument ('-I "' + $dest + '\scripts\update.py" --update') -WorkingDirectory $dest
 $triggers = @(
     New-ScheduledTaskTrigger -Daily -At '10:00'
