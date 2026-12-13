@@ -1,10 +1,10 @@
-# CodexAmber
+# CodexAmber · Prompt highlighting for Codex CLI on Windows
 
-**Find your own messages in a long Codex CLI conversation.** Amber gives your sent messages a bold gold ❯ and a dark background. Replies keep their normal colors.
+CodexAmber highlights **your sent prompts in OpenAI Codex CLI** with bold amber text, a dark background and a ❯ marker. When you scroll past a long reply or build log, you can spot your last question. Assistant replies keep their usual colors.
 
-[**Türkçe kurulum ve kopyalanabilir prompt**](docs/README.tr.md) · [How it works](#how-it-works) · [Undo setup](#switch-back)
+[**Türkçe kurulum**](docs/README.tr.md) · [Before and after](#codex-cli-before-and-after) · [How it works](#how-it-works) · [Asil Türkmen](https://asilturkmen.com/) · [☕ Buy Me a Coffee](https://buymeacoffee.com/turkmenasil)
 
-## Install with one prompt
+## Install CodexAmber with one prompt
 
 **Windows x64 only.** Copy the entire box into **your local Codex chat** on the PC you want to set up. Press Enter once.
 
@@ -22,7 +22,7 @@ The [agent instructions](INSTALL.md) cover the whole installation. Review any pe
 
 **What you are approving** — A local, unsigned build of [OpenAI Codex](https://github.com/openai/codex), missing Windows build tools, user PATH changes and a scheduled update task. Amber keeps the official executable in place. It runs with the same access to your projects and Codex profile as the CLI you normally use.
 
-## What changes
+## Codex CLI before and after
 
 ![The same sent message and reply in Codex and Amber. Only the sent message gains bold amber lettering and a darker background.](docs/comparison.svg)
 
@@ -84,6 +84,20 @@ On an existing installation, omitting a flag preserves its previous setting. Use
 
 The task runs a private copy of the updater. It does not pull this repository. To refresh the updater itself, review a new checkout and rerun full setup.
 
+## Frequently asked questions
+
+### Can I change my message color with the Codex CLI theme picker?
+
+The [`/theme` command](https://developers.openai.com/codex/cli/slash-commands/) controls syntax highlighting. CodexAmber changes how the terminal draws **sent user messages**. This release uses a fixed amber color (`#FFB347`) on dark brown (`#302518`).
+
+### Does highlighting change the prompt sent to the model?
+
+The marker and colors are added when drawing conversation history. The [offline test](tests/probe.py) checks that a local server receives the original text, including when a prompt wraps across lines.
+
+### Can I try Amber without changing my default Codex command?
+
+Yes. Choose [side-by-side installation](#choose-your-installation) and launch `codex-amber` from PowerShell or Command Prompt. Your existing `codex` command stays in place.
+
 ## Troubleshooting
 
 | Symptom | What to do |
@@ -110,6 +124,12 @@ From a checkout of this repository, run the following in PowerShell to remove Am
 ```
 
 Reopen your terminal and check `Get-Command codex`. If you set an explicit executable in an IDE, restore that setting too. The restore script keeps the local files, the official CLI and your Codex profile. It leaves shared development tools installed.
+
+## Support CodexAmber
+
+I’m Asil Türkmen. I built CodexAmber so I could find my own questions in long terminal sessions. You can explore my other projects at [asilturkmen.com](https://asilturkmen.com/) or [buy me a coffee](https://buymeacoffee.com/turkmenasil) to support development.
+
+If you find a rendering problem, [open a GitHub issue](https://github.com/Asilturkmen/CodexAmber/issues/new) with your terminal name, Windows version and `codex-amber --version` output. Use a short example with no private code or credentials.
 
 ## Contributing
 

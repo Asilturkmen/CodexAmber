@@ -1,10 +1,10 @@
-# CodexAmber
+# CodexAmber · Windows’ta Codex CLI mesajlarını renklendirme
 
-Uzun Codex CLI konuşmalarında kendi yazdıklarını kolayca bul. Gönderdiğin mesajlar **kalın kehribar renkte**, koyu bir zemin üzerinde **❯** işaretiyle görünür. Codex’in yanıtları normal rengini korur.
+CodexAmber, **OpenAI Codex CLI’da gönderdiğin mesajları** koyu bir zemin üzerinde kalın kehribar rengiyle ve **❯** işaretiyle gösterir. Uzun bir yanıtın veya derleme kaydının içinde son sorunu kolayca bulabilirsin. Codex’in yanıtları normal rengini korur.
 
-[English](../README.md) · [Kurulumu geri al](#resmî-codexe-geri-dön)
+[English](../README.md) · [Önce ve sonra](#codex-cli-önce-ve-sonra) · [Kurulumu geri al](#resmî-codexe-geri-dön) · [Asil Türkmen](https://asilturkmen.com/) · [☕ Kahve ısmarla](https://buymeacoffee.com/turkmenasil)
 
-## Tek mesajla kur
+## CodexAmber’ı tek mesajla kur
 
 **Windows x64 gerekiyor.** Aşağıdaki kutunun sağ üstündeki kopyalama düğmesine bas. Metni kurulum yapacağın bilgisayarda çalışan **Codex sohbetine** yapıştır ve gönder.
 
@@ -22,7 +22,7 @@ Codex [kurulum rehberini](../INSTALL.md) takip eder. Windows ya da Codex izin is
 
 **Ne kurulacak?** CodexAmber, [OpenAI Codex](https://github.com/openai/codex) kaynak kodundan bilgisayarında derlenen bağımsız ve imzasız bir CLI sürümüdür. Tam kurulum eksik araçları yükler, Windows kullanıcı PATH sırasını düzenler ve güncelleme görevi oluşturur. Mevcut resmî program yerinde kalır. Amber, normal Codex gibi projelerine ve Codex profiline erişebilir.
 
-## Kurulduğunu nasıl anlarsın?
+## Codex CLI önce ve sonra
 
 ![Solda resmî Codex, sağda aynı mesajın Amber görünümü. Yanıt rengi iki tarafta aynı.](comparison.svg)
 
@@ -84,6 +84,20 @@ Dört yardımcı programın SHA-256 değerleri ve OpenAI imzaları kontrol edili
 
 OpenAI kaynak kodunu değiştirirse yama uyumsuz hale gelebilir. Güncelleyici kendi betiklerini GitHub’dan otomatik çekmez. Betikleri yenilemek için güncel repoyu inceleyip tam kurulumu yeniden çalıştır.
 
+## Sık sorulan sorular
+
+### Codex CLI tema ayarından kendi mesaj rengimi değiştirebilir miyim?
+
+[`/theme` komutu](https://developers.openai.com/codex/cli/slash-commands/) kodların sözdizimi renklendirmesini yönetir. CodexAmber, gönderdiğin mesajların terminal geçmişindeki görünümünü değiştirir. Bu sürümde yazı rengi kehribar (`#FFB347`), arka plan koyu kahverengidir (`#302518`). Renkler sabittir.
+
+### Renkler modele gönderdiğim metni değiştiriyor mu?
+
+Renkler ve simge, terminal konuşma geçmişini ekrana çizerken eklenir. [Çevrimdışı test](../tests/probe.py), mesaj ekranda birden fazla satıra yayılsa bile özgün metnin yerel sunucuya aynen ulaştığını kontrol eder.
+
+### Varsayılan Codex komutumu değiştirmeden deneyebilir miyim?
+
+Evet. [Yan yana kurulumu](#elle-kurmak-istersen) seçip PowerShell veya Komut İstemi’nde `codex-amber` yaz. Mevcut `codex` komutun korunur.
+
 ## Sorun giderme
 
 | Sorun | Çözüm |
@@ -110,5 +124,11 @@ Repo klasöründe şu komutu çalıştır.
 ```
 
 Bu işlem Amber’ın kullanıcı PATH kayıtlarını çıkarır ve güncelleme görevini devre dışı bırakır. Terminali yeniden başlatıp `Get-Command codex` ile kontrol et. Editörde özel bir dosya yolu seçtiysen onu da eski değerine döndür. Yerel dosyalar, Codex profili ve geliştirme araçları korunur.
+
+## CodexAmber’a destek ol
+
+Ben Asil Türkmen. CodexAmber’ı uzun terminal konuşmalarında kendi sorularımı kolayca bulabilmek için geliştirdim. Diğer projelerimi [asilturkmen.com](https://asilturkmen.com/) adresinde inceleyebilirsin. Projeyi desteklemek istersen [Buy Me a Coffee üzerinden bana kahve ısmarlayabilirsin](https://buymeacoffee.com/turkmenasil).
+
+Mesajlar beklediğin gibi görünmüyorsa [GitHub’da sorun bildir](https://github.com/Asilturkmen/CodexAmber/issues/new). Terminalin adını, Windows sürümünü ve `codex-amber --version` çıktısını ekle. Örneğinde özel kod veya hesap bilgisi paylaşma.
 
 CodexAmber bağımsız bir açık kaynak projesidir. [Apache-2.0 lisansı](../LICENSE) ve [atıflar](../NOTICE).
