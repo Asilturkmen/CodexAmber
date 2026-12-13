@@ -19,6 +19,9 @@ The [terminal probe](../tests/probe.py) launches a temporary profile with an HTT
 ```powershell
 & $python -I tests/probe.py "$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin\codex.exe" --baseline
 & $python -I tests/probe.py "$base\bin\codex.exe" --wrap
+& $python -I tests/probe.py "$base\bin\codex.exe" --paste --multi --unicode
+& $python -I tests/probe.py "$base\bin\codex.exe" --paste --large
+& $python -I tests/probe.py "$base\bin\codex.exe" --paste --edit
 ```
 
 The first path assumes the official standalone installation. Adjust it to match your install. The diagrams in the README use the measured prompt and reply styles from a local session on Codex CLI 0.177.4. A theme may use other default foreground or background colors. Keep machine-specific paths, profiles and logs out of commits.
@@ -27,11 +30,11 @@ The first path assumes the official standalone installation. Adjust it to match 
 
 1. Query the latest public OpenAI Codex release. Reject draft, prerelease and nonnumeric versions. Avoid downgrades.
 2. Check the four official Windows helpers against the release asset digests and the expected Authenticode publisher. A matching local copy from the official standalone release can be reused.
-3. Resolve the tag to a source commit. Check its workspace version, patch only the typed message renderer and fill in missing local package versions in the lockfile. Read the V8 metadata at the exact revision specified by that lockfile.
+3. Resolve the tag to a source commit. Check its workspace version, fill in missing local package versions in the lockfile and patch the typed message renderer. Read the V8 metadata and the OpenAI crossterm fork at their locked revisions. The [paste patch](../scripts/paste.py) modifies a private copy of the Windows input reader and batches queued text in the Codex composer. The console still decodes each record in its original input mode.
 4. Use a temporary directory close to the Windows profile root to keep Cargo checkout paths short. Build with `--locked` and a private toolchain. Dependencies and build scripts execute as the user. Neither a source commit ID nor local compilation gives the resulting CLI an OpenAI signature.
-5. Run the terminal probe. If Amber is busy, keep the tested candidate in `pending-<version>`. Check it again before activation. On a successful upgrade move the old directory to `previous`. A failed rename restores the previous install. An interrupted swap with no live directory is recovered on the next check.
+5. Run the terminal probe. If Amber is busy, keep the tested candidate in `pending-<version>-r<revision>`. Check it again before activation. On a successful upgrade move the old directory to `previous`. A failed rename restores the previous install. An interrupted swap with no live directory is recovered on the next check.
 
-Only the local executable and helpers move during activation. The `commands`, `build` and `updater` directories are separate.
+The executable, helpers and `amber-revision` marker move together. Increase `PATCH_REVISION` in `scripts/update.py` when an Amber change needs a rebuild on the same upstream version. Older, unmarked installations count as revision 1. The `commands`, `build` and `updater` directories are separate.
 
 ## Task controls
 

@@ -23,6 +23,13 @@ PS = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershel
 HELPERS = ("codex-command-runner", "codex-windows-sandbox-setup",
            "codex-code-mode-host", "codex-exec-server")
 VERSION = r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
+# Independent of the upstream version. Installations without a marker are v1.
+PATCH_REVISION = 2
+
+
+def revision(directory):
+    marker = directory / "amber-revision"
+    return int(marker.read_text("ascii")) if marker.exists() else 1
 
 
 def version(value):
@@ -144,6 +151,7 @@ def compile_source(work, value, check):
             subprocess.run(args, cwd=src, env=env, check=True, stdout=log, stderr=subprocess.STDOUT)
         run([sys.executable, "-I", SCRIPTS / "patch.py", src])
         run([sys.executable, "-I", SCRIPTS / "v8-crate.py"])
+        run([sys.executable, "-I", SCRIPTS / "paste.py", src, "--reader"])
         run([PS, "-NoProfile", "-NonInteractive", "-File", SCRIPTS / "build.ps1"]
             + (["-CheckOnly"] if check else []))
     return work / "target/release/codex.exe"
@@ -152,11 +160,15 @@ def compile_source(work, value, check):
 def smoke(directory, value):
     if current(directory) != value:
         raise RuntimeError("Unexpected CLI version")
-    result = subprocess.run([sys.executable, "-I", SCRIPTS.parent / "tests/probe.py",
-                             directory / "codex.exe", "--wrap"], timeout=65, check=True,
-                            capture_output=True, text=True, errors="replace")
-    if "PASS:" not in result.stdout:
-        raise RuntimeError("Offline render test did not complete")
+    checks = [("--wrap",)]
+    if revision(directory) >= 2:
+        checks.append(("--paste", "--multi", "--unicode"))
+    for args in checks:
+        result = subprocess.run([sys.executable, "-I", SCRIPTS.parent / "tests/probe.py",
+                                 directory / "codex.exe", *args], timeout=65, check=True,
+                                capture_output=True, text=True, errors="replace")
+        if "PASS:" not in result.stdout:
+            raise RuntimeError(f"Offline terminal test did not complete: {args}")
 
 
 def running(directory):
@@ -217,7 +229,8 @@ def update(mode):
             build(Path(tmp), value, True)
         logging.info("Verified source, toolchain, installed helpers and terminal")
         return
-    if not first_install and version(value) <= version(installed):
+    if not first_install and (version(value) < version(installed) or
+                              (value == installed and revision(live) >= PATCH_REVISION)):
         if mode == "install":
             if installed == value:
                 helpers(live, value, assets, fetch=False)
@@ -225,7 +238,7 @@ def update(mode):
             logging.info("Existing Amber installation passed its terminal test")
         logging.info("No newer stable release")
         return
-    staged = ROOT / ("pending-" + value)
+    staged = ROOT / f"pending-{value}-r{PATCH_REVISION}"
     if not staged.exists():
         if shutil.disk_usage(ROOT).free < 30 * 1024**3:
             raise RuntimeError("At least 30 GiB free space required")
@@ -237,9 +250,12 @@ def update(mode):
             logging.info("Compiling locally. Follow %s for progress", ROOT / "build.log")
             binary = build(work, value, False)
             shutil.copy2(binary, candidate / "codex.exe")
+            (candidate / "amber-revision").write_text(str(PATCH_REVISION), encoding="ascii")
             smoke(candidate, value)
             candidate.rename(staged)
     else:
+        if revision(staged) != PATCH_REVISION:
+            raise RuntimeError("Unexpected staged Amber patch revision")
         helpers(staged, value, assets, fetch=False)
         smoke(staged, value)
     if first_install:

@@ -66,7 +66,10 @@ wire_api = "responses"
 env = {k:v for k,v in os.environ.items() if not k.upper().startswith(("ORCA_","CODEX","OPENAI","NO_COLOR","RUST","CARGO","CLAUDE","GITHUB_"))}
 env.update(CODEX_DISABLE_UPDATE_CHECK="1",CODEX_HOME=str(home),TERM="xterm-256color",COLORTERM="truecolor",NO_PROXY="localhost,127.0.0.1")
 binary=str(Path(sys.argv[1]).resolve())
-args=[binary,"--no-daemon"]+(["--no-alt-screen"] if "--native" in sys.argv else [])+[prompt]
+paste = "--paste" in sys.argv
+args=[binary,"--no-daemon"]+(["--no-alt-screen"] if "--native" in sys.argv else [])
+if not paste:
+    args.append(prompt)
 proc=PtyProcess.spawn(args,cwd=str(project),env=env,dimensions=(30,76))
 events=[]
 def read():
@@ -80,6 +83,48 @@ def read():
             if "\x1b[c" in chunk: proc.write("\x1b[?1;2c")
     except (EOFError,RuntimeError,OSError): pass
 threading.Thread(target=read,daemon=True).start()
+if paste:
+    # Exercise a terminal sending individual key records, without touching
+    # the clipboard. Simulate Orca's Alt+Enter encoding for a line break.
+    count = 400 if "--large" in sys.argv else 68
+    prompt = "StartTEST " + "".join(f"K{i:03}abcdef " for i in range(count)) + "EndTEST"
+    if "--multi" in sys.argv:
+        prompt = prompt.replace(" K012", "\nK012")
+    if "--unicode" in sys.argv:
+        prompt = prompt.replace("K031abcdef", "İstanbulış")
+
+    def wait_for(token, timeout):
+        end = time.monotonic() + timeout
+        while token not in "".join(events):
+            if not proc.isalive() or time.monotonic() >= end:
+                raise AssertionError(f"Missing terminal output {token!r}")
+            time.sleep(.01)
+
+    try:
+        wait_for("shortcuts", 16)
+        time.sleep(.5)
+        start = time.monotonic()
+        data = prompt.replace("\n", "\x1b\r")
+        if "--edit" in sys.argv:
+            data = data.removesuffix("EndTEST") + "x\x7fEndTEST"
+        proc.write(data)
+        marker = f"[Pasted Content {len(prompt)} chars]" if "--large" in sys.argv else "EndTEST"
+        wait_for(marker, 18)
+        elapsed = time.monotonic() - start
+        print(f"{len(prompt)} characters visible in {elapsed:.3f}s", flush=True)
+        time.sleep(.4)
+        assert not sent, "Unexpected submission during paste"
+        # Only the explicit Enter should send the text to the local provider.
+        proc.write("\r")
+        wait_for(reply_token, 12)
+        assert sent.count(prompt) == 1, ("Unexpected submitted text", ascii(str(sent)[-900:]))
+        assert elapsed < 3, "Long input rendered too slowly"
+        print("PASS: paste preserved and submitted once on explicit Enter.")
+    finally:
+        proc.close(force=True)
+        srv.shutdown()
+    sys.exit(0)
+
 for n in range(200):
     time.sleep(0.1)
     if not proc.isalive() or reply_token in "".join(events):

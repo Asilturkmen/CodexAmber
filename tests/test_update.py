@@ -14,11 +14,12 @@ class UpdateTest(unittest.TestCase):
         self.addCleanup(work.cleanup)
         self.root = Path(work.name)
         self.live = self.root / "bin"
-        self.next = self.root / "pending-1.10.0"
+        self.next = self.root / f"pending-1.10.0-r{update.PATCH_REVISION}"
         for directory, data in ((self.live, "old"), (self.next, "new")):
             directory.mkdir()
             (directory / "codex.exe").write_text(data)
         self.old = self.live / "codex.exe"
+        (self.next / "amber-revision").write_text(str(update.PATCH_REVISION))
 
     def test_strict_version(self):
         self.assertGreater(update.version("1.10.0"), update.version("1.9.0"))
@@ -85,14 +86,16 @@ class UpdateTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "test failed"):
                 update.update("install")
             self.assertFalse((root / "bin").exists())
-            self.assertFalse((root / "pending-1.10.0").exists())
+            self.assertFalse((root / self.next.name).exists())
             smoke.side_effect = None
             update.update("install")
             self.assertEqual((root / "bin/codex.exe").read_text(), "new")
+            self.assertEqual(update.revision(root / "bin"), update.PATCH_REVISION)
             self.assertFalse((root / "previous").exists())
             self.assertTrue(helpers.call_args.kwargs["fetch"])
 
     def test_reinstall_does_not_rebuild(self):
+        (self.live / "amber-revision").write_text(str(update.PATCH_REVISION))
         with (patch.object(update, "ROOT", self.root),
               patch.object(update, "latest", return_value=("1.10.0", {})),
               patch.object(update, "current", return_value="1.10.0"),
@@ -103,6 +106,44 @@ class UpdateTest(unittest.TestCase):
             helpers.assert_called_once_with(self.live, "1.10.0", {}, fetch=False)
             smoke.assert_called_once_with(self.live, "1.10.0")
             build.assert_not_called()
+
+    def test_legacy_same_version_waits_then_activates_new_patch_once(self):
+        legacy = self.root / "pending-1.10.0"
+        legacy.mkdir()
+        with (patch.object(update, "ROOT", self.root),
+              patch.object(update, "latest", return_value=("1.10.0", {})),
+              patch.object(update, "current", return_value="1.10.0"),
+              patch.object(update, "helpers"), patch.object(update, "smoke"),
+              patch.object(update, "running", side_effect=[True, False]),
+              patch.object(update, "build") as build):
+            update.update("update")
+            self.assertEqual(self.old.read_text(), "old")
+            update.update("update")
+            self.assertEqual(self.old.read_text(), "new")
+            update.update("update")
+            build.assert_not_called()
+            self.assertTrue(legacy.is_dir())
+
+    def test_reject_stale_staged_revision(self):
+        (self.next / "amber-revision").unlink()
+        with (patch.object(update, "ROOT", self.root),
+              patch.object(update, "latest", return_value=("1.10.0", {})),
+              patch.object(update, "current", return_value="1.10.0")):
+            with self.assertRaisesRegex(RuntimeError, "patch revision"):
+                update.update("update")
+            self.assertEqual(self.old.read_text(), "old")
+
+    def test_paste_check_required_for_new_patches(self):
+        with (patch.object(update, "current", return_value="1.10.0"),
+              patch.object(update.subprocess, "run") as run):
+            run.return_value.stdout = "PASS: rendered"
+            update.smoke(self.live, "1.10.0")
+            run.assert_called_once()
+            run.reset_mock()
+            run.side_effect = [run.return_value, update.subprocess.CompletedProcess([], 0, "")]
+            with self.assertRaisesRegex(RuntimeError, "--paste"):
+                update.smoke(self.next, "1.10.0")
+            self.assertEqual(run.call_args.args[0][-3:], ["--paste", "--multi", "--unicode"])
 
     def test_insufficient_disk_space(self):
         with (patch.object(update, "ROOT", self.root),

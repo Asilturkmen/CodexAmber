@@ -13,7 +13,7 @@ foreach ($item in $python,"$base\bin\codex.exe","$base\build\cargo\bin\rustup.ex
     if (!(Test-Path -LiteralPath $item -PathType Leaf)) { throw "Missing $item" }
 }
 New-Item -ItemType Directory -Force -Path "$dest\scripts","$dest\tests" | Out-Null
-foreach ($file in 'patch.py','v8-crate.py','update.py','build.ps1') {
+foreach ($file in 'patch.py','paste.py','v8-crate.py','update.py','build.ps1') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination "$dest\scripts" -Force
 }
 Copy-Item -LiteralPath "$PSScriptRoot\..\tests\probe.py" -Destination "$dest\tests" -Force
