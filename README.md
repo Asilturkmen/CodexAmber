@@ -2,7 +2,13 @@
 
 CodexAmber highlights **your sent prompts in OpenAI Codex CLI** with bold amber text, a dark background and a ❯ marker. When you scroll past a long reply or build log, you can spot your last question. Assistant replies keep their usual colors.
 
-[**Türkçe kurulum**](docs/README.tr.md) · [Before and after](#codex-cli-before-and-after) · [How it works](#how-it-works) · [Asil Türkmen](https://asilturkmen.com/) · [☕ Buy Me a Coffee](https://buymeacoffee.com/turkmenasil)
+<p>
+  <a href="https://asilturkmen.com/"><img src="docs/asilturkmen.svg" height="40" alt="Asil Türkmen’s projects at asilturkmen.com"></a>
+  &nbsp;
+  <a href="https://buymeacoffee.com/turkmenasil"><img src="docs/buy-me-a-coffee.png" height="40" alt="Buy Asil a coffee"></a>
+</p>
+
+[**Türkçe kurulum**](docs/README.tr.md) · [Before and after](#codex-cli-before-and-after) · [How it works](#how-it-works)
 
 ## Install CodexAmber with one prompt
 
@@ -79,7 +85,8 @@ On an existing installation, omitting a flag preserves its previous setting. Use
 
 - **Build.** The installer checks Git, Python 3.14 x64, the Visual Studio C++ desktop tools and Windows SDK. It uses a private Python environment and Rust toolchain under `%LOCALAPPDATA%\CodexAmber\build`. [WinGet](https://learn.microsoft.com/windows/package-manager/winget/install) can install missing prerequisites. Some installers require administrator approval.
 - **Patch.** The updater resolves the [latest stable Codex tag](https://github.com/openai/codex/releases/latest) to a commit and changes the [typed-message renderer](scripts/patch.py). It checks four official helpers against GitHub SHA-256 digests and OpenAI signatures. The main CLI is compiled locally. Building runs upstream code and dependencies under your account.
-- **Test.** A local provider verifies that the submitted prompt arrives unchanged. The test checks the marker, the first and wrapped lines, and the assistant's reply color. A failed check blocks activation.
+- **Paste.** Some Windows terminals deliver a paste as individual keystrokes. Once Codex detects a burst in the chat composer, [Amber groups queued text](scripts/paste.py) to avoid drawing each character separately. It leaves the clipboard alone.
+- **Test.** A local provider checks the prompt marker, wrapped lines and reply color. A second test pastes multiline text with Unicode characters, checks that it stays in the composer until Enter and compares the submitted text with the original. A failed check blocks activation.
 - **Update.** With full setup, the limited Windows task `CodexAmber-Update` checks at sign-in and daily at **10:00 local time**. If Amber is open, a tested build waits for a later check. The prior build stays in `previous`. A change in upstream source can prevent an update. Check the logs if you depend on a recent fix.
 
 The task runs a private copy of the updater. It does not pull this repository. To refresh the updater itself, review a new checkout and rerun full setup.
@@ -125,14 +132,14 @@ From a checkout of this repository, run the following in PowerShell to remove Am
 
 Reopen your terminal and check `Get-Command codex`. If you set an explicit executable in an IDE, restore that setting too. The restore script keeps the local files, the official CLI and your Codex profile. It leaves shared development tools installed.
 
-## Support CodexAmber
-
-I’m Asil Türkmen. I built CodexAmber so I could find my own questions in long terminal sessions. You can explore my other projects at [asilturkmen.com](https://asilturkmen.com/) or [buy me a coffee](https://buymeacoffee.com/turkmenasil) to support development.
+## Contributing
 
 If you find a rendering problem, [open a GitHub issue](https://github.com/Asilturkmen/CodexAmber/issues/new) with your terminal name, Windows version and `codex-amber --version` output. Use a short example with no private code or credentials.
 
-## Contributing
-
 Run `python -m unittest discover -s tests -v` with Python 3.14 on Windows. For a real terminal check, run `.\scripts\verify.ps1` after a side-by-side install. See [the maintenance guide](docs/maintenance.md) for release checks and testing.
+
+---
+
+Built by [Asil Türkmen](https://asilturkmen.com/) · [More projects](https://asilturkmen.com/projects)
 
 Independent project, unaffiliated with OpenAI. Distributed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE).

@@ -2,7 +2,13 @@
 
 CodexAmber, **OpenAI Codex CLI’da gönderdiğin mesajları** koyu bir zemin üzerinde kalın kehribar rengiyle ve **❯** işaretiyle gösterir. Uzun bir yanıtın veya derleme kaydının içinde son sorunu kolayca bulabilirsin. Codex’in yanıtları normal rengini korur.
 
-[English](../README.md) · [Önce ve sonra](#codex-cli-önce-ve-sonra) · [Kurulumu geri al](#resmî-codexe-geri-dön) · [Asil Türkmen](https://asilturkmen.com/) · [☕ Kahve ısmarla](https://buymeacoffee.com/turkmenasil)
+<p>
+  <a href="https://asilturkmen.com/"><img src="asilturkmen.svg" height="40" alt="Asil Türkmen’in projeleri · asilturkmen.com"></a>
+  &nbsp;
+  <a href="https://buymeacoffee.com/turkmenasil"><img src="buy-me-a-coffee.png" height="40" alt="Asil’e kahve ısmarla"></a>
+</p>
+
+[English](../README.md) · [Önce ve sonra](#codex-cli-önce-ve-sonra) · [Kurulumu geri al](#resmî-codexe-geri-dön)
 
 ## CodexAmber’ı tek mesajla kur
 
@@ -78,7 +84,9 @@ Betik tekrar çalıştırıldığında önceki tercihler korunur. PATH’e hiç 
 
 Kurulum Git, Python 3.14 x64, Visual Studio C++ masaüstü araçları ve Windows SDK’yı kontrol eder. Eksikler WinGet ile kurulabilir. Python ortamı ve Rust araçları Amber’ın kendi klasöründe tutulur.
 
-Tam kurulumda `CodexAmber-Update` görevi Windows oturumu açılınca ve her gün **yerel saatle 10.00’da** çalışır. Daha yeni bir [kararlı sürüm](https://github.com/openai/codex/releases/latest) varsa kaynak kodunu indirir, görünüm değişikliğini uygular ve derler. Derleme sırasında kaynak projenin ve bağımlılıklarının kodu kullanıcı hesabında çalışır.
+Bazı Windows terminalleri Ctrl+V ile yapıştırdığın metni harf harf iletir. Codex mesaj kutusunda yapıştırma algıladığında Amber [sıradaki karakterleri birlikte işler](../scripts/paste.py). Bunun için panonu okumaz.
+
+Tam kurulumda `CodexAmber-Update` görevi Windows oturumu açılınca ve her gün **yerel saatle 10.00’da** çalışır. Daha yeni bir [kararlı sürüm](https://github.com/openai/codex/releases/latest) veya yerel güncelleyicide yeni bir Amber yaması varsa kaynak kodunu indirir, renk ve yapıştırma değişikliklerini uygular ve derler. Derleme sırasında kaynak projenin ve bağımlılıklarının kodu kullanıcı hesabında çalışır.
 
 Dört yardımcı programın SHA-256 değerleri ve OpenAI imzaları kontrol edilir. Ana program yerel olarak derlenir. Renk testi başarısız olursa çalışan sürüm korunur. Amber açıksa yeni sürüm, tüm Amber oturumlarını kapattıktan sonraki ilk kontrolde etkinleşir. Önceki kurulum `previous` klasöründe kalır.
 
@@ -125,10 +133,12 @@ Repo klasöründe şu komutu çalıştır.
 
 Bu işlem Amber’ın kullanıcı PATH kayıtlarını çıkarır ve güncelleme görevini devre dışı bırakır. Terminali yeniden başlatıp `Get-Command codex` ile kontrol et. Editörde özel bir dosya yolu seçtiysen onu da eski değerine döndür. Yerel dosyalar, Codex profili ve geliştirme araçları korunur.
 
-## CodexAmber’a destek ol
-
-Ben Asil Türkmen. CodexAmber’ı uzun terminal konuşmalarında kendi sorularımı kolayca bulabilmek için geliştirdim. Diğer projelerimi [asilturkmen.com](https://asilturkmen.com/) adresinde inceleyebilirsin. Projeyi desteklemek istersen [Buy Me a Coffee üzerinden bana kahve ısmarlayabilirsin](https://buymeacoffee.com/turkmenasil).
+## Sorun bildir
 
 Mesajlar beklediğin gibi görünmüyorsa [GitHub’da sorun bildir](https://github.com/Asilturkmen/CodexAmber/issues/new). Terminalin adını, Windows sürümünü ve `codex-amber --version` çıktısını ekle. Örneğinde özel kod veya hesap bilgisi paylaşma.
+
+---
+
+Geliştiren [Asil Türkmen](https://asilturkmen.com/) · [Diğer projeler](https://asilturkmen.com/projects)
 
 CodexAmber bağımsız bir açık kaynak projesidir. [Apache-2.0 lisansı](../LICENSE) ve [atıflar](../NOTICE).
