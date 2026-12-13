@@ -1,19 +1,21 @@
-"""Apply the Codex Amber UI patch to a clean 0.177.4 source tree."""
+"""Patch only the typed user message renderer, failing closed on layout changes."""
 from pathlib import Path
 import hashlib
 import sys
 
 path = Path(sys.argv[1]) / "tui/src/history_cell/messages.rs"
 original = path.read_bytes()
-if hashlib.sha256(original).hexdigest() != "3f1beb03144d5f3cb6bd9f1ba6fb3a167a35ee8976d97140881ded5fd004fb4b":
-    raise SystemExit("Source already modified or unknown version. Use the original rust-v0.177.4 tarball.")
 text = original.decode("utf8")
+if text.count("impl HistoryCell for UserHistoryCell") != 1 or "// Codex Amber:" in text:
+    raise SystemExit("Missing, ambiguous or previously patched user renderer")
 anchor = '                    "\u203a ".bold().dim()'
 needle = "        crate::terminal_hyperlinks::bidi::prepare_message(&mut lines);"
 start = text.index("impl HistoryCell for UserHistoryCell")
 end = text.index("    fn raw_lines(",start)
 body = text[start:end]
-if body.count(anchor) != 1 or body.count(needle)!=1:
+if (body.count(anchor) != 1 or body.count(needle) != 1
+        or body.count("lines.extend(wrapped_message);") != 1
+        or body.index(needle) < body.index("lines.extend(wrapped_message);")):
     raise SystemExit("Unexpected prompt implementation.")
 body = body.replace(anchor, '                    "\u276f ".bold()')
 # The prefix remains one cell wide. Keep raw text, link offsets, speech,

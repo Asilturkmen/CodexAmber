@@ -2,6 +2,8 @@
 from pathlib import Path
 import json, os, sys, re, threading, time, http.server, tempfile
 from winpty import PtyProcess
+if not __debug__:
+    raise RuntimeError("Smoke tests require Python assertions")
 probe = Path(__file__).parent / "probe"
 probe.mkdir(exist_ok=True)
 home = Path(tempfile.mkdtemp(prefix="profile-",dir=probe))
@@ -91,7 +93,8 @@ if proc.isalive():
     time.sleep(0.35)
 proc.close(force=True)
 srv.shutdown()
-Path(__file__).with_name("probe-last.log").write_text(raw,encoding="utf8")
+if "--log" in sys.argv:
+    Path(__file__).with_name("probe-last.log").write_text(raw,encoding="utf8")
 print("Terminal",len(raw),"bytes. Unmodified user text reached loopback:",prompt in sent)
 plain=re.sub(r"\x1b\[[0-9;?<>:]*[ -/]*[@-~]|\x1b\].*?(?:\x07|\x1b\\)", "",raw)
 if answer not in raw:
