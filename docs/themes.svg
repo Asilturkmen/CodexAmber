@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 224" width="960" height="224" role="img" aria-labelledby="title desc">
+  <title id="title">CodexAmber · Amber and Ocean</title>
+  <desc id="desc">The same two-line message with an amber or cyan marker. Both replies use the terminal's usual text color.</desc>
+  <defs>
+    <g id="frame">
+      <rect x="1" y="1" width="470" height="222" rx="14" fill="#101419" stroke="#373e49"/>
+      <path d="M1 55H471" stroke="#2c323b"/>
+      <g font-size="16" fill="#d8dee8">
+        <text x="23" y="178">• Here is the summary.</text>
+      </g>
+    </g>
+    <g id="prompt" font-size="17" font-weight="bold">
+      <text x="23" y="101">❯</text>
+      <text x="46" y="101">Summarize this change</text>
+      <text x="46" y="128">in two lines, please.</text>
+    </g>
+  </defs>
+  <g font-family="Consolas, 'DejaVu Sans Mono', monospace">
+    <g>
+      <use href="#frame"/>
+      <rect x="16" y="69" width="440" height="78" rx="4" fill="#302518"/>
+      <use href="#prompt" fill="#FFB347"/>
+      <circle cx="31" cy="28" r="6" fill="#FFB347"/>
+      <text x="48" y="34" fill="#f6f7fa" font-size="18" font-weight="bold">Amber</text>
+      <text x="446" y="33" text-anchor="end" fill="#FFB347" font-size="14">#FFB347</text>
+    </g>
+    <g transform="translate(488 0)">
+      <use href="#frame"/>
+      <rect x="16" y="69" width="440" height="78" rx="4" fill="#102934"/>
+      <use href="#prompt" fill="#78D9FF"/>
+      <circle cx="31" cy="28" r="6" fill="#78D9FF"/>
+      <text x="48" y="34" fill="#f6f7fa" font-size="18" font-weight="bold">Ocean</text>
+      <text x="446" y="33" text-anchor="end" fill="#78D9FF" font-size="14">#78D9FF</text>
+    </g>
+  </g>
+</svg>
