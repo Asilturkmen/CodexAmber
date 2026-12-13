@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.log
+*.exe
+*.tar.gz
+*.zip
+.env
+.env.*
+.venv/
+.cargo/
+.codex/
+build/
+target/
+dist/
+tests/probe/
